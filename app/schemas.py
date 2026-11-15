@@ -8,6 +8,7 @@ class ProgramBase(BaseModel):
     code: Optional[str] = None
     hours: Optional[int] = None
     form: Optional[str] = None
+    external_url: Optional[str] = None
 
 
 class ProgramCreate(ProgramBase):

@@ -3,12 +3,12 @@
 
 {% block content %}
 <style>
-    .form-container { max-width: 700px; margin: 0 auto; }
+    .form-container { max-width: 700px; margin: 0 auto; padding: 40px 20px; }
     .form-header { text-align: center; margin-bottom: 30px; }
     .form-header h1 { color: #2c3e50; font-size: 28px; margin-bottom: 10px; }
     .form-header p { color: #7f8c8d; font-size: 15px; }
     
-    .form-section { background: white; padding: 30px; border-radius: 10px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); margin-bottom: 20px; }
+    .form-section { background: white; padding: 30px; border-radius: 10px; border: 1px solid var(--line); margin-bottom: 20px; }
     .form-section h3 { font-size: 16px; color: #3498db; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
     
     .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
@@ -32,7 +32,6 @@
         border-color: #3498db;
         background: #fff;
         outline: none;
-        box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
     }
     
     .input-group input::placeholder, .input-group textarea::placeholder { color: #bdc3c7; }
@@ -54,21 +53,16 @@
         gap: 10px;
     }
     .submit-btn:hover { background: #27ae60; }
-    
-    .info-note { background: #e8f4fd; border-left: 4px solid #3498db; padding: 15px; border-radius: 4px; color: #2c3e50; font-size: 14px; margin-bottom: 20px; }
 </style>
 
 <div class="form-container">
     <div class="form-header">
         <h1>Запись на программу обучения</h1>
-        <p></p>
-    </div>
-
-    <div class="info-note">
-        После отправки заявления сотрудник отдела ДПО свяжется с вами. Вы сможете отслеживать статус на главной странице по вашему Email.
+        <p>Заполните форму ниже. Это займет не более 2 минут.</p>
     </div>
 
     <form action="/apply" method="POST">
+        
         <div class="form-section">
             <h3>1. Личные данные</h3>
             <div class="form-row">
@@ -112,6 +106,7 @@
                 </div>
             </div>
         </div>
+
         <div class="form-section">
             <h3>3. Выбор программы</h3>
             <div class="form-row full">
@@ -125,13 +120,24 @@
                     </select>
                 </div>
             </div>
-                        <div class="form-row full">
+            <div class="form-row full">
                 <div class="input-group">
                     <label>Комментарий к заявлению</label>
                     <textarea name="comment" rows="3" placeholder="Укажите дополнительные пожелания или вопросы..."></textarea>
                 </div>
             </div>
         </div>
+
+        <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin-bottom: 20px; display: flex; gap: 12px; align-items: flex-start;">
+            <span style="font-size: 20px;"></span>
+            <div>
+                <strong style="display: block; color: #166534; margin-bottom: 4px; font-size: 14px;">Что будет после отправки?</strong>
+                <p style="color: #15803d; font-size: 13.5px; line-height: 1.5; margin: 0;">
+                    Сотрудник отдела ДПО свяжется с вами для уточнения деталей. Вы сможете отслеживать статус вашей заявки на главной странице, используя ваш Email и безопасную ссылку.
+                </p>
+            </div>
+        </div>
+
         <div class="form-section" style="background: #f8fafc; border: 1px solid #e0e6ed;">
             <div style="display: flex; gap: 10px; align-items: flex-start; margin-bottom: 15px;">
                 <input type="checkbox" id="agree1" name="agree1" required style="width: 20px; height: 20px; margin-top: 3px; cursor: pointer;">
@@ -143,7 +149,7 @@
             <div style="display: flex; gap: 10px; align-items: flex-start;">
                 <input type="checkbox" id="agree2" name="agree2" required style="width: 20px; height: 20px; margin-top: 3px; cursor: pointer;">
                 <label for="agree2" style="font-size: 14px; color: #34495e; cursor: pointer; line-height: 1.4;">
-                    Я даю согласие на <a href="#" onclick="document.getElementById('privacyModal').style.display='flex'; return false;" style="color: #3498db; text-decoration: none; font-weight: 600;">обработку персональных данных</a>
+                    Я даю согласие на <a href="#" onclick="document.getElementById('privacyModal').style.display='flex'; return false;" style="color: #3498db; text-decoration: none; font-weight: 600;">обработку персональных данных</a> в соответствии с 152-ФЗ
                 </label>
             </div>
         </div>
@@ -151,8 +157,10 @@
         <button type="submit" class="submit-btn">
             Отправить заявление на обучение
         </button>
+
     </form>
 </div>
+
 <div class="modal-overlay" id="termsModal">
     <div class="modal" style="max-width: 700px;">
         <h2 style="margin-bottom: 15px; color: #2c3e50;">Пользовательское соглашение</h2>
@@ -163,7 +171,6 @@
             <p>Пользователь обязуется предоставлять достоверные сведения при заполнении электронных форм заявлений и не использовать портал в противоправных целях.</p>
             <p><strong>3. Ответственность</strong></p>
             <p>Администрация портала не несет ответственности за перебои в работе, вызванные техническими неполадками на стороне провайдера.</p>
-            <p><em></em></p>
         </div>
         <button type="button" class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('termsModal').style.display='none'">Закрыть и продолжить</button>
     </div>
@@ -176,10 +183,8 @@
             <p>В соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных», я даю свое согласие на обработку моих персональных данных (ФИО, email, телефон, СНИЛС) оператору — отделу ДПО.</p>
             <p><strong>Цели обработки:</strong> рассмотрение заявления, заключение договора об оказании образовательных услуг, зачисление на программу обучения и информирование о статусе заявки.</p>
             <p><strong>Срок действия:</strong> до момента отзыва согласия.</p>
-            <p><em></em></p>
         </div>
         <button type="button" class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('privacyModal').style.display='none'">Закрыть и продолжить</button>
     </div>
-</div>
 </div>
 {% endblock %}

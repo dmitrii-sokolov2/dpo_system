@@ -6,12 +6,9 @@
     :root {
         --bg: #f7f5f1; --ink: #182b3a; --ink-soft: #5c6b7a;
         --blue: #1d4ed8; --teal: #0d9488;
-        --grad: linear-gradient(120deg, #1d4ed8, #0d9488);
         --card: #fff; --line: #e6e1d8;
         --serif: Georgia, 'Times New Roman', serif;
         --sans: -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-        --shadow: 0 10px 40px rgba(24,43,58,.10);
-        --shadow-lg: 0 24px 70px rgba(24,43,58,.16);
         --radius: 18px;
     }
 
@@ -19,21 +16,20 @@
 
     .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
     .page-head h1 { font-family: var(--serif); font-size: 32px; margin: 0; }
-    .page-head h1 span { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+    .page-head h1 span { color: var(--blue); } /* Убран градиент, оставлен цвет */
     .head-actions { display: flex; gap: 12px; }
 
     .btn {
         display: inline-flex; align-items: center; justify-content: center; gap: 8px;
         padding: 13px 22px; border: none; border-radius: 12px; cursor: pointer;
         font-family: var(--sans); font-weight: 700; font-size: 14px; text-decoration: none;
-        transition: transform .2s, box-shadow .3s, filter .3s;
+        transition: transform .2s, filter .3s;
     }
     .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
-    .btn-grad { background: var(--grad); color: #fff; box-shadow: 0 8px 20px rgba(29,78,216,.28); }
+    .btn-grad { background: var(--blue); color: #fff; } /* Убран градиент и тень */
     .btn-ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
     .btn-ghost:hover { border-color: var(--teal); }
 
-    /* Вкладки-чипы */
     .tabs-container { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 26px; }
     .tab-btn {
         padding: 10px 18px; border-radius: 100px; text-decoration: none;
@@ -43,11 +39,10 @@
     }
     .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
     .tab-btn .cnt { opacity: .7; font-weight: 600; margin-left: 4px; }
-    .tab-btn.active { background: var(--grad); color: #fff; border-color: transparent; box-shadow: 0 8px 20px rgba(29,78,216,.28); }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: transparent; } /* Убран градиент и тень */
     .tab-btn.active .cnt { opacity: .9; }
 
-    /* Таблица */
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; } /* Убрана тень */
     .admin-table { width: 100%; border-collapse: collapse; }
     .admin-table th {
         text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
@@ -60,7 +55,6 @@
     .td-id { font-family: var(--serif); font-weight: 700; color: var(--ink-soft); }
     .td-mail { font-size: 13px; color: var(--ink-soft); }
 
-    /* Бейджи статусов */
     .badge {
         display: inline-flex; align-items: center; gap: 7px;
         padding: 6px 14px; border-radius: 100px; font-size: 12.5px; font-weight: 700;
@@ -77,7 +71,6 @@
     .empty-state { text-align: center; color: var(--ink-soft); padding: 50px 20px; font-size: 15px; }
     .empty-state .big { font-size: 40px; display: block; margin-bottom: 10px; }
 
-    /* Модалка быстрого создания */
     .modal-overlay {
         display: none; position: fixed; inset: 0; z-index: 100;
         background: rgba(24,43,58,.45); backdrop-filter: blur(6px);
@@ -85,8 +78,9 @@
     }
     .modal-overlay .modal {
         width: 100%; max-width: 460px; background: #fff; border-radius: 20px; padding: 36px;
-        box-shadow: var(--shadow-lg); animation: pop .3s ease;
-        border-top: 5px solid; border-image: linear-gradient(90deg, var(--blue), var(--teal)) 1;
+        animation: pop .3s ease; 
+        border-top: 5px solid var(--blue);
+        border-top-left-radius: 20px; border-top-right-radius: 20px;
     }
     @keyframes pop { from { transform: scale(.95) translateY(12px); opacity: 0; } }
     .modal h2 { font-family: var(--serif); margin: 0 0 22px; font-size: 24px; }
@@ -95,9 +89,9 @@
     .modal input, .modal select {
         width: 100%; padding: 13px 16px; font-size: 15px; font-family: var(--sans);
         background: var(--bg); border: 1.5px solid var(--line); border-radius: 12px; color: var(--ink);
-        transition: border-color .3s, box-shadow .3s;
+        transition: border-color .3s;
     }
-    .modal input:focus, .modal select:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 4px rgba(29,78,216,.14); }
+    .modal input:focus, .modal select:focus { outline: none; border-color: var(--blue); }
 </style>
 
 <div class="page-head">
@@ -108,16 +102,6 @@
     </div>
 </div>
 
-<!-- Вкладки для фильтрации -->
-<div class="tabs-container">
-    <a href="#" class="tab-btn active" data-filter="all">Все <span class="cnt">{{ stats.total }}</span></a>
-    <a href="#" class="tab-btn" data-filter="new">Новые <span class="cnt">{{ stats.new }}</span></a>
-    <a href="#" class="tab-btn" data-filter="pending_payment">Ожидают оплаты <span class="cnt">{{ stats.pending }}</span></a>
-    <a href="#" class="tab-btn" data-filter="accepted">Зачислены <span class="cnt">{{ stats.accepted }}</span></a>
-    <a href="#" class="tab-btn" data-filter="rejected">Отклонены <span class="cnt">{{ stats.rejected }}</span></a>
-    <a href="#" class="tab-btn" data-filter="recalled">Отозваны <span class="cnt">{{ stats.recalled }}</span></a>
-</div>
-
 <div class="card">
     <table class="admin-table">
         <thead>
@@ -125,13 +109,21 @@
                 <th>ID</th>
                 <th>Слушатель</th>
                 <th>Программа</th>
-                <th>Статус</th>
+                <th>
+                    <select id="statusFilter" style="padding: 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: bold; color: var(--ink-soft); background: var(--bg); cursor: pointer; outline: none; text-transform: uppercase;">
+                        <option value="all">СТАТУС (Все)</option>
+                        <option value="new">Новые</option>
+                        <option value="pending_payment">Ожидают оплаты</option>
+                        <option value="accepted">Зачислены</option>
+                        <option value="rejected">Отклонены</option>
+                        <option value="recalled">Отозваны</option>
+                    </select>
+                </th>
                 <th></th>
             </tr>
         </thead>
         <tbody id="applicationsTableBody">
             {% for app in applications %}
-            <!-- Добавлен data-status для фильтрации -->
             <tr data-status="{{ app.status }}">
                 <td class="td-id">#{{ app.id }}</td>
                 <td>
@@ -167,7 +159,6 @@
     </table>
 </div>
 
-<!-- Модалка быстрого создания -->
 <div class="modal-overlay" id="applyModal" onclick="if(event.target===this)closeModal()">
     <div class="modal">
         <h2>Быстрое создание заявления</h2>
@@ -193,42 +184,32 @@
 {% endblock %}
 
 {% block scripts %}
-<script>
-    // --- Логика модального окна ---
+<script>    
     function openModal() { document.getElementById('applyModal').style.display = 'flex'; }
     function closeModal() { document.getElementById('applyModal').style.display = 'none'; }
     document.addEventListener('keydown', e => {
         if (e.key === 'Escape') closeModal();
     });
 
-    // --- Логика мгновенной фильтрации ---
     document.addEventListener('DOMContentLoaded', () => {
-        const tabs = document.querySelectorAll('.tab-btn');
+        const filterSelect = document.getElementById('statusFilter');
         const rows = document.querySelectorAll('#applicationsTableBody tr');
 
-        tabs.forEach(tab => {
-            tab.addEventListener('click', (e) => {
-                e.preventDefault(); // Отменяем стандартное поведение ссылки
-                
-                // Снимаем активный класс со всех вкладок
-                tabs.forEach(t => t.classList.remove('active'));
-                // Добавляем активный класс на текущую
-                tab.classList.add('active');
-
-                const filter = tab.getAttribute('data-filter');
+        if (filterSelect) {
+            filterSelect.addEventListener('change', (e) => {
+                const filter = e.target.value;
 
                 rows.forEach(row => {
                     const status = row.getAttribute('data-status');
                     
-                    // Если выбрано "Все" или статус строки совпадает с фильтром
                     if (filter === 'all' || status === filter) {
-                        row.style.display = ''; // Показываем
+                        row.style.display = ''; 
                     } else {
-                        row.style.display = 'none'; // Скрываем
+                        row.style.display = 'none'; 
                     }
                 });
             });
-        });
+        }
     });
 </script>
 {% endblock %}

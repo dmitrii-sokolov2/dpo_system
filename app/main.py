@@ -46,7 +46,7 @@ def login_submit(
     db: Session = Depends(get_db)
 ):
     user = db.query(models.User).filter(models.User.username == username).first()
-    if not user or password != "admin":
+    if not user or not auth.verify_password(password, user.hashed_password):
         return RedirectResponse(url="/login?error=Неверный логин или пароль", status_code=303)
     
     access_token_expires = timedelta(minutes=auth.ACCESS_TOKEN_EXPIRE_MINUTES)
@@ -59,6 +59,11 @@ def login_submit(
         key="access_token", 
         value=access_token, 
         httponly=True, 
+        max_age=1800
+    )
+    response.set_cookie(
+        key="username", 
+        value=user.username, 
         max_age=1800
     )
     return response
@@ -132,6 +137,7 @@ def apply_success(request: Request, app_id: int, db: Session = Depends(get_db)):
 @app.get("/admin", response_class=HTMLResponse)
 def admin_panel(
     request: Request, 
+    tab: str = "new",
     db: Session = Depends(get_db), 
     current_user: models.User = Depends(auth.get_current_user)
 ):
@@ -148,16 +154,39 @@ def admin_panel(
     recalled_apps = sum(1 for a in all_applications if a.status == 'recalled')
     pending_apps = sum(1 for a in all_applications if a.status == 'pending_payment')
 
-    for app in all_applications:
+    if tab == "new":
+        applications = [a for a in all_applications if a.status in ['new', 'accepted']]
+        active_page = "admin_new"
+    elif tab == "in_progress":
+        applications = [a for a in all_applications if a.status == 'pending_payment']
+        active_page = "admin_progress"
+    elif tab == "all":
+        applications = all_applications
+        active_page = "admin_all"
+    elif tab == "accepted":
+        applications = [a for a in all_applications if a.status == 'accepted']
+        active_page = "admin_accepted"
+    elif tab == "rejected":
+        applications = [a for a in all_applications if a.status == 'rejected']
+        active_page = "admin_rejected"
+    elif tab == "recalled":
+        applications = [a for a in all_applications if a.status == 'recalled']
+        active_page = "admin_recalled"
+    else:
+        applications = [a for a in all_applications if a.status == 'new']
+        active_page = "admin_new"
+
+    for app in applications:
         app.listener_name = f"{app.listener.last_name} {app.listener.first_name}"
         app.program_name = app.program.name
 
     return templates.TemplateResponse(
         request=request, name="admin.html",
         context={
-            "applications": all_applications, 
+            "applications": applications, 
             "programs": programs, 
-            "active_page": "admin",
+            "active_page": active_page,
+            "current_user": current_user,
             "stats": {
                 "total": total_apps,
                 "new": new_apps,
@@ -230,6 +259,39 @@ def view_status_by_token(request: Request, token: str, db: Session = Depends(get
         context={"applications": applications, "active_page": "home"}
     )
 
+@app.get("/admin/users", response_class=HTMLResponse)
+def admin_users(request: Request, db: Session = Depends(get_db), current_user: models.User = Depends(auth.get_current_user)):
+    if not current_user or current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Доступ запрещен. Только для главного администратора.")
+    
+    users = db.query(models.User).all()
+    return templates.TemplateResponse(
+        request=request, name="admin_users.html",
+        context={"users": users, "active_page": "admin_users", "current_user": current_user}
+    )
+
+@app.post("/admin/users/create")
+def admin_create_user(
+    username: str = Form(...),
+    password: str = Form(...),
+    db: Session = Depends(get_db),
+    current_user: models.User = Depends(auth.get_current_user)
+):
+    if not current_user or current_user.role != "admin":
+        raise HTTPException(status_code=403, detail="Доступ запрещен.")
+    
+    existing = db.query(models.User).filter(models.User.username == username).first()
+    if existing:
+        return RedirectResponse(url="/admin/users?error=Такой логин уже существует", status_code=303)
+
+    new_user = models.User(
+        username=username,
+        hashed_password=auth.get_password_hash(password),
+        role="employee"
+    )
+    db.add(new_user)
+    db.commit()
+    return RedirectResponse(url="/admin/users", status_code=303)
 
 @app.get("/admin/programs", response_class=HTMLResponse)
 def admin_programs(request: Request, db: Session = Depends(get_db)):
@@ -248,9 +310,16 @@ def admin_create_program(
     code: str = Form(None),
     hours: int = Form(None),
     form: str = Form(None),
+    external_url: str = Form(None), 
     db: Session = Depends(get_db)
 ):
-    program_data = schemas.ProgramCreate(name=name, code=code, hours=hours, form=form)
+    program_data = schemas.ProgramCreate(
+        name=name, 
+        code=code, 
+        hours=hours, 
+        form=form, 
+        external_url=external_url
+    )
     crud.create_program(db, program_data)
     return RedirectResponse(url="/admin/programs", status_code=303)
 

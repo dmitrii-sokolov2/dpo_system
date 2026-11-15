@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Управление сотрудниками{% endblock %}
+
+{% block content %}
+<style>
+    /* Стили для этой страницы, чтобы она выглядела как остальные */
+    .content-area { padding: 40px 4vw 80px !important; background: var(--bg); font-family: var(--sans); color: var(--ink); }
+    
+    .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+    .page-head h1 { font-family: var(--serif); font-size: 32px; margin: 0; }
+    .page-head h1 span { color: var(--blue); }
+
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 30px; margin-bottom: 30px; }
+    .card h2 { font-family: var(--serif); margin-bottom: 20px; font-size: 24px; }
+
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th { text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding: 15px; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .admin-table td { padding: 15px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .admin-table tbody tr:hover { background: rgba(29,78,216,.035); }
+    
+    .badge { display: inline-flex; align-items: center; padding: 6px 14px; border-radius: 100px; font-size: 12.5px; font-weight: 700; }
+    .badge-admin { background: #fee2e2; color: #b91c1c; }
+    .badge-employee { background: #e0f2fe; color: #0284c7; }
+
+    .form-wrapper { max-width: 400px; }
+</style>
+
+<div class="page-head">
+    <h1>Управление <span>сотрудниками</span></h1>
+</div>
+
+<div class="card">
+    <h2>Список сотрудников</h2>
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Логин</th>
+                <th>Роль</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for user in users %}
+            <tr>
+                <td style="font-family: var(--serif); font-weight: 700; color: var(--ink-soft);">#{{ user.id }}</td>
+                <td>
+                    <div style="display: flex; align-items: center; gap: 10px;">
+                        {% if user.role == 'admin' %}
+                            <span style="font-size: 20px;" title="Главный администратор">👨‍💻</span>
+                        {% else %}
+                            <span style="font-size: 20px;" title="Сотрудник">🎓</span>
+                        {% endif %}
+                        <strong>{{ user.username }}</strong>
+                    </div>
+                </td>
+                <td>
+                    {% if user.role == 'admin' %}
+                        <span class="badge badge-admin">Главный админ</span>
+                    {% else %}
+                        <span class="badge badge-employee">Сотрудник</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Блок добавления сотрудника -->
+<div class="card">
+    <h2>Добавить сотрудника</h2>
+    <div class="form-wrapper">
+        <form action="/admin/users/create" method="POST">
+            <div class="form-group">
+                <label>Логин</label>
+                <input type="text" name="username" required placeholder="Например: petrov">
+            </div>
+            <div class="form-group">
+                <label>Пароль</label>
+                <input type="password" name="password" required placeholder="••••••">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Создать сотрудника</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

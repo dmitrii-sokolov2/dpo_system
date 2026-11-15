@@ -3,32 +3,20 @@
 
 {% block content %}
 <style>
-    /* Убираем отступы контентной области для этой страницы */
-    .content-area { padding: 0 !important; height: calc(100vh - 72px); }
-    
-    .login-split {
-        display: flex;
-        width: 100%;
-        height: 100%;
-        background: #fff;
+    .content-area { 
+        padding: 0 !important; 
+        height: calc(100vh - 68px);
+        overflow: hidden; 
     }
-
-    /* Левая часть (Логотип и приветствие) */
+    .login-split { display: flex; width: 100%; height: 100%; background: #fff; overflow: hidden; }
+    
     .login-left {
         flex: 1.2;
-        background: linear-gradient(135deg, #182b3a 0%, #1d4ed8 100%);
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        padding: 40px;
-        color: white;
-        text-align: center;
-        position: relative;
-        overflow: hidden;
+        background: #182b3a; 
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        padding: 40px; color: white; text-align: center; position: relative; overflow: hidden;
     }
     
-    /* Декоративные круги на фоне */
     .login-left::before {
         content: ''; position: absolute; width: 400px; height: 400px;
         background: rgba(255,255,255,0.05); border-radius: 50%; top: -100px; left: -100px;
@@ -39,87 +27,26 @@
     }
 
     .login-left img {
-        height: 120px;
-        margin-bottom: 30px;
-        background: white;
-        padding: 15px;
-        border-radius: 12px;
-        box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        height: 140px; margin-bottom: 30px;
+        background: white; padding: 15px; border-radius: 12px;
         z-index: 1;
     }
 
-    .login-left h2 {
-        font-family: var(--serif);
-        font-size: 32px;
-        margin-bottom: 15px;
-        z-index: 1;
-    }
+    .login-left h2 { font-family: var(--serif); font-size: 32px; margin-bottom: 15px; z-index: 1; }
+    .login-left p { font-size: 16px; opacity: 0.8; max-width: 400px; line-height: 1.6; z-index: 1; }
 
-    .login-left p {
-        font-size: 16px;
-        opacity: 0.8;
-        max-width: 400px;
-        line-height: 1.6;
-        z-index: 1;
-    }
-
-    /* Правая часть (Форма) */
     .login-right {
-        flex: 1;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        padding: 40px;
-        background: #f7f5f1;
+        flex: 1; display: flex; justify-content: center; align-items: center;
+        padding: 40px; background: var(--bg);
     }
 
-    .login-form-container {
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .login-form-container h1 {
-        font-family: var(--serif);
-        font-size: 28px;
-        color: var(--ink);
-        margin-bottom: 8px;
-    }
-    
-    .login-form-container .subtitle {
-        color: var(--ink-soft);
-        font-size: 15px;
-        margin-bottom: 30px;
-    }
-
-    .login-form-container .form-group {
-        margin-bottom: 20px;
-    }
-
-    .login-form-container .form-group label {
-        font-size: 12px;
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.05em;
-        color: var(--ink-soft);
-        margin-bottom: 8px;
-        display: block;
-    }
-
-    .login-form-container .form-group input {
-        width: 100%;
-        padding: 14px 16px;
-        border: 1.5px solid var(--line);
-        border-radius: 10px;
-        font-size: 15px;
-        background: #fff;
-        transition: all 0.3s;
-    }
-
-    .login-form-container .form-group input:focus {
-        outline: none;
-        border-color: var(--blue);
-        box-shadow: 0 0 0 4px rgba(29,78,216,0.1);
-    }
+    .login-form-container { width: 100%; max-width: 400px; }
+    .login-form-container h1 { font-family: var(--serif); font-size: 28px; color: var(--ink); margin-bottom: 8px; }
+    .login-form-container .subtitle { color: var(--ink-soft); font-size: 15px; margin-bottom: 30px; }
+    .login-form-container .form-group { margin-bottom: 20px; }
+    .login-form-container .form-group label { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-soft); margin-bottom: 8px; display: block; }
+    .login-form-container .form-group input { width: 100%; padding: 14px 16px; border: 1.5px solid var(--line); border-radius: 8px; font-size: 15px; background: #fff; transition: all 0.3s; }
+    .login-form-container .form-group input:focus { outline: none; border-color: var(--blue); }
 
     @media (max-width: 900px) {
         .login-split { flex-direction: column; }
@@ -129,7 +56,6 @@
 </style>
 
 <div class="login-split">
-    <!-- Левая панель -->
     <div class="login-left">
         <img src="/static/images/logo.png" alt="Логотип университета">
         <h2>Портал отдела ДПО</h2>
@@ -143,7 +69,7 @@
             <p class="subtitle">Введите корпоративные данные для доступа к панели сотрудника.</p>
             
             {% if error %}
-            <div style="background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 10px; margin-bottom: 20px; font-size: 14px; text-align: center; font-weight: 600;">
+            <div style="background: #fee2e2; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 20px; font-size: 14px; text-align: center; font-weight: 600;">
                 {{ error }}
             </div>
             {% endif %}
@@ -157,11 +83,11 @@
                     <label>Пароль</label>
                     <input type="password" name="password" required placeholder="••••••">
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 16px;">Войти в панель</button>
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 14px;">Войти в панель</button>
             </form>
             
             <div style="text-align: center; margin-top: 30px;">
-                <a href="/" style="color: var(--ink-soft); text-decoration: none; font-size: 14px; font-weight: 600; transition: 0.3s;" onmouseover="this.style.color='var(--blue)'" onmouseout="this.style.color='var(--ink-soft)'">← Вернуться на главный сайт</a>
+                <a href="/" style="color: var(--ink-soft); text-decoration: none; font-size: 14px; font-weight: 600;">← Вернуться на главный сайт</a>
             </div>
         </div>
     </div>

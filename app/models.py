@@ -11,6 +11,9 @@ class Program(Base):
     code = Column(String(50), unique=True)
     hours = Column(Integer)
     form = Column(String(50))
+    
+    # НОВОЕ ПОЛЕ: ссылка на внешний курс (АГУ или 3KL)
+    external_url = Column(String(500), nullable=True) 
 
     applications = relationship("Application", back_populates="program")
 
