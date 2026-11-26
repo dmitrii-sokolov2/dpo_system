@@ -58,6 +58,10 @@
         
         <div style="display: flex; align-items: center; gap: 15px;">
             {% if request.cookies.get('access_token') %}
+                {% if active_page not in ['admin_new', 'admin_progress', 'admin_all', 'admin_accepted', 'admin_rejected', 'admin_recalled', 'admin_programs', 'admin_users', 'admin'] %}
+                    <a href="/admin" class="btn btn-primary" style="padding: 6px 16px; font-size: 13px; border-radius: 20px; background: var(--blue); color: white; text-decoration: none;">⚙️ В панель управления</a>
+                {% endif %}
+
                 <div style="display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.1); padding: 6px 12px; border-radius: 20px; font-size: 14px;">
                     {% if request.cookies.get('username') == 'admin' %}
                         <span style="font-size: 16px;" title="Главный администратор">👨‍💻</span>
@@ -74,12 +78,12 @@
     </div>
 
     <div class="main-wrapper">
-        {% if request.cookies.get('access_token') %}
+        {% if request.cookies.get('access_token') and active_page in ['admin_new', 'admin_progress', 'admin_all', 'admin_accepted', 'admin_rejected', 'admin_recalled', 'admin_programs', 'admin_users', 'admin'] %}
         <div class="sidebar">
             <h2>Меню управления</h2>
             
             <a href="/admin?tab=new" class="{% if active_page == 'admin_new' %}active{% endif %}">Новые заявления</a>
-            <a href="/admin?tab=in_progress" class="{% if active_page == 'admin_progress' %}active{% endif %}">В обработке</a>
+            <a href="/admin?tab=in_progress" class="{% if active_page == 'admin_progress' %}active{% endif %}">Заявления в работе</a>
             
             {% if request.cookies.get('username') == 'admin' %}
                 <a href="/admin?tab=all" class="{% if active_page == 'admin_all' %}active{% endif %}">Все заявки</a>

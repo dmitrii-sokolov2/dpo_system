@@ -284,11 +284,11 @@
                     {% if p.code %}<span>Код: {{ p.code }}</span>{% endif %}
                 </div>
             </div>
-            <div style="display: flex; gap: 10px; margin-top: auto;">
-                <a href="/apply" class="action-btn" style="flex: 1;">Подать заявку</a>
+            <div style="display: flex; gap: 10px; margin-top: auto; flex-wrap: wrap;">
+                <a href="/apply?program_id={{ p.id }}" class="action-btn" style="flex: 1; min-width: 130px; padding: 13px 15px;">Подать заявку</a>
                 
                 {% if p.external_url %}
-                <a href="{{ p.external_url }}" target="_blank" class="action-btn secondary" style="flex: 1; background: var(--teal);">Перейти на портал</a>
+                <a href="{{ p.external_url }}" target="_blank" class="action-btn secondary" style="flex: 1; min-width: 130px; padding: 13px 15px; background: var(--teal);">Перейти на портал</a>
                 {% endif %}
             </div>
         </div>

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Заявления в работе{% endblock %}
+
+{% block content %}
+<style>
+    .content-area { padding: 40px 4vw 80px !important; background: var(--bg); font-family: var(--sans); color: var(--ink); }
+    .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
+    .page-head h1 { font-family: var(--serif); font-size: 32px; margin: 0; }
+    .page-head h1 span { color: var(--blue); }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+    .admin-table { width: 100%; border-collapse: collapse; }
+    .admin-table th { text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-soft); padding: 18px 22px; background: var(--bg); border-bottom: 1px solid var(--line); }
+    .admin-table td { padding: 18px 22px; border-bottom: 1px solid var(--line); font-size: 14.5px; }
+    .admin-table tbody tr:hover { background: rgba(29,78,216,.035); }
+    .badge { display: inline-flex; align-items: center; gap: 7px; padding: 6px 14px; border-radius: 100px; font-size: 12.5px; font-weight: 700; }
+    .badge::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .badge-pending { background: rgba(230,126,34,.12); color: #c2611a; }
+    .btn-sm { padding: 9px 16px; font-size: 13px; border-radius: 10px; }
+    .btn-grad { background: var(--blue); color: #fff; text-decoration: none; display: inline-flex; }
+</style>
+
+<div class="page-head">
+    <h1>Заявления <span>в работе</span></h1>
+</div>
+
+<div class="card">
+    <table class="admin-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Слушатель</th>
+                <th>Программа</th>
+                <th>Статус</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for app in applications %}
+            <tr>
+                <td>#{{ app.id }}</td>
+                <td>
+                    <strong>{{ app.listener_name }}</strong><br>
+                    <span style="font-size:13px; color: var(--ink-soft);">{{ app.listener.email }}</span>
+                </td>
+                <td>{{ app.program_name }}</td>
+                <td><span class="badge badge-pending">Ожидает оплаты</span></td>
+                <td style="text-align:right;">
+                    <a href="/admin/detail/{{ app.id }}" class="btn btn-grad btn-sm">Детали →</a>
+                </td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5" style="text-align:center; padding: 50px; color: var(--ink-soft);">
+                    📭 В этой категории нет заявлений.
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

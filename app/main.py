@@ -85,11 +85,11 @@ def index(request: Request, db: Session = Depends(get_db)):
     )
 
 @app.get("/apply", response_class=HTMLResponse)
-def apply_form(request: Request, db: Session = Depends(get_db)):
+def apply_form(request: Request, program_id: int = None, db: Session = Depends(get_db)):
     programs = crud.get_programs(db)
     return templates.TemplateResponse(
         request=request, name="apply.html",
-        context={"programs": programs, "active_page": "apply"}
+        context={"programs": programs, "active_page": "apply", "selected_program_id": program_id}
     )
 
 @app.post("/apply")
@@ -154,39 +154,59 @@ def admin_panel(
     recalled_apps = sum(1 for a in all_applications if a.status == 'recalled')
     pending_apps = sum(1 for a in all_applications if a.status == 'pending_payment')
 
+    template_name = "admin.html"
+    page_title_main = "Новые"
+    page_title_accent = "заявления"
+
     if tab == "new":
-        applications = [a for a in all_applications if a.status in ['new', 'accepted']]
+        applications = [a for a in all_applications if a.status == 'new']
         active_page = "admin_new"
+        page_title_main, page_title_accent = "Новые", "заявления"
+
     elif tab == "in_progress":
         applications = [a for a in all_applications if a.status == 'pending_payment']
         active_page = "admin_progress"
+        page_title_main, page_title_accent = "Заявления", "в работе" # <--- Добавили заголовок
+
     elif tab == "all":
         applications = all_applications
         active_page = "admin_all"
+        page_title_main, page_title_accent = "Все", "заявки"
+
     elif tab == "accepted":
         applications = [a for a in all_applications if a.status == 'accepted']
         active_page = "admin_accepted"
+        page_title_main, page_title_accent = "Зачисленные", "слушатели"
+
     elif tab == "rejected":
         applications = [a for a in all_applications if a.status == 'rejected']
         active_page = "admin_rejected"
+        page_title_main, page_title_accent = "Отклонённые", "заявки"
+
     elif tab == "recalled":
         applications = [a for a in all_applications if a.status == 'recalled']
         active_page = "admin_recalled"
+        page_title_main, page_title_accent = "Отозванные", "заявки"
+
     else:
         applications = [a for a in all_applications if a.status == 'new']
         active_page = "admin_new"
+        page_title_main, page_title_accent = "Новые", "заявления"
 
     for app in applications:
         app.listener_name = f"{app.listener.last_name} {app.listener.first_name}"
         app.program_name = app.program.name
 
     return templates.TemplateResponse(
-        request=request, name="admin.html",
+        request=request,
+        name=template_name,
         context={
-            "applications": applications, 
-            "programs": programs, 
+            "applications": applications,
+            "programs": programs,
             "active_page": active_page,
             "current_user": current_user,
+            "page_title_main": page_title_main,
+            "page_title_accent": page_title_accent,
             "stats": {
                 "total": total_apps,
                 "new": new_apps,

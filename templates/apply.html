@@ -53,6 +53,14 @@
         gap: 10px;
     }
     .submit-btn:hover { background: #27ae60; }
+
+    .input-group select {
+        max-width: 100%;
+        width: 100%;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        overflow: hidden;
+    }
 </style>
 
 <div class="form-container">
@@ -112,22 +120,24 @@
             <div class="form-row full">
                 <div class="input-group">
                     <label>Направление обучения <span>*</span></label>
-                    <select name="program_id" required>
-                        <option value="" disabled selected>-- Выберите программу из списка --</option>
+                    <select name="program_id" id="programSelect" required onchange="updateProgramLink()">
+                        <option value="" disabled {% if not selected_program_id %}selected{% endif %}>-- Выберите программу из списка --</option>
                         {% for p in programs %}
-                        <option value="{{ p.id }}">{{ p.name }} ({{ p.hours }} ак.ч.)</option>
+                        <option value="{{ p.id }}" 
+                                data-url="{{ p.external_url or '' }}" 
+                                {% if selected_program_id == p.id %}selected{% endif %}>
+                            {{ p.name }} ({{ p.hours }} ак.ч.)
+                        </option>
                         {% endfor %}
                     </select>
+                    
+                    <div id="externalLinkContainer" style="display: none; margin-top: 12px;">
+                        <a href="#" id="externalLink" target="_blank" style="display: inline-flex; align-items: center; gap: 8px; color: var(--blue); font-weight: 700; font-size: 14px; text-decoration: none; background: #eaf2f8; padding: 10px 16px; border-radius: 8px; transition: 0.3s;" onmouseover="this.style.background='#d6e6f5'" onmouseout="this.style.background='#eaf2f8'">
+                            🔗 Перейти на портал программы
+                        </a>
+                    </div>
                 </div>
             </div>
-            <div class="form-row full">
-                <div class="input-group">
-                    <label>Комментарий к заявлению</label>
-                    <textarea name="comment" rows="3" placeholder="Укажите дополнительные пожелания или вопросы..."></textarea>
-                </div>
-            </div>
-        </div>
-
         <div style="background: #f0fdf4; border: 1px solid #bbf7d0; border-radius: 8px; padding: 16px; margin-bottom: 20px; display: flex; gap: 12px; align-items: flex-start;">
             <span style="font-size: 20px;"></span>
             <div>
@@ -187,4 +197,26 @@
         <button type="button" class="btn btn-primary" style="width: 100%;" onclick="document.getElementById('privacyModal').style.display='none'">Закрыть и продолжить</button>
     </div>
 </div>
+
+<script>
+    function updateProgramLink() {
+        const select = document.getElementById('programSelect');
+        const container = document.getElementById('externalLinkContainer');
+        const link = document.getElementById('externalLink');
+        
+        const selectedOption = select.options[select.selectedIndex];
+        
+        const url = selectedOption.getAttribute('data-url');
+        
+        if (url && url.trim() !== '') {
+            link.href = url;
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', updateProgramLink);
+</script>
+
 {% endblock %}

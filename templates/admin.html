@@ -16,7 +16,7 @@
 
     .page-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 28px; }
     .page-head h1 { font-family: var(--serif); font-size: 32px; margin: 0; }
-    .page-head h1 span { color: var(--blue); } /* Убран градиент, оставлен цвет */
+    .page-head h1 span { color: var(--blue); }
     .head-actions { display: flex; gap: 12px; }
 
     .btn {
@@ -26,7 +26,7 @@
         transition: transform .2s, filter .3s;
     }
     .btn:hover { transform: translateY(-2px); filter: brightness(1.05); }
-    .btn-grad { background: var(--blue); color: #fff; } /* Убран градиент и тень */
+    .btn-grad { background: var(--blue); color: #fff; }
     .btn-ghost { background: #fff; color: var(--ink); border: 1.5px solid var(--line); }
     .btn-ghost:hover { border-color: var(--teal); }
 
@@ -39,10 +39,10 @@
     }
     .tab-btn:hover { border-color: var(--blue); color: var(--blue); }
     .tab-btn .cnt { opacity: .7; font-weight: 600; margin-left: 4px; }
-    .tab-btn.active { background: var(--blue); color: #fff; border-color: transparent; } /* Убран градиент и тень */
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: transparent; }
     .tab-btn.active .cnt { opacity: .9; }
 
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; } /* Убрана тень */
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
     .admin-table { width: 100%; border-collapse: collapse; }
     .admin-table th {
         text-align: left; font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
@@ -95,9 +95,9 @@
 </style>
 
 <div class="page-head">
-    <h1>Входящие <span>заявления</span></h1>
+    <h1>{{ page_title_main }} <span>{{ page_title_accent }}</span></h1>
     <div class="head-actions">
-        <a href="/admin/export-csv" class="btn btn-ghost">⬇️ Экспорт в Excel</a>
+        <a href="/admin/export-csv" class="btn btn-ghost">⬇Экспорт в Excel</a>
         <button class="btn btn-grad" onclick="openModal()">+ Создать заявление</button>
     </div>
 </div>
@@ -111,12 +111,12 @@
                 <th>Программа</th>
                 <th>
                     <select id="statusFilter" style="padding: 6px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; font-weight: bold; color: var(--ink-soft); background: var(--bg); cursor: pointer; outline: none; text-transform: uppercase;">
-                        <option value="all">СТАТУС (Все)</option>
-                        <option value="new">Новые</option>
-                        <option value="pending_payment">Ожидают оплаты</option>
-                        <option value="accepted">Зачислены</option>
-                        <option value="rejected">Отклонены</option>
-                        <option value="recalled">Отозваны</option>
+                        <option value="all" {% if active_page == 'admin_all' %}selected{% endif %}>СТАТУС (Все)</option>
+                        <option value="new" {% if active_page == 'admin_new' %}selected{% endif %}>Новые</option>
+                        <option value="pending_payment" {% if active_page == 'admin_progress' %}selected{% endif %}>Ожидают оплаты</option>
+                        <option value="accepted" {% if active_page == 'admin_accepted' %}selected{% endif %}>Зачислены</option>
+                        <option value="rejected" {% if active_page == 'admin_rejected' %}selected{% endif %}>Отклонены</option>
+                        <option value="recalled" {% if active_page == 'admin_recalled' %}selected{% endif %}>Отозваны</option>
                     </select>
                 </th>
                 <th></th>
@@ -195,21 +195,26 @@
         const filterSelect = document.getElementById('statusFilter');
         const rows = document.querySelectorAll('#applicationsTableBody tr');
 
-        if (filterSelect) {
-            filterSelect.addEventListener('change', (e) => {
-                const filter = e.target.value;
+        function filterTable(filter) {
+            rows.forEach(row => {
+                const status = row.getAttribute('data-status');
+                if (!status) return; 
 
-                rows.forEach(row => {
-                    const status = row.getAttribute('data-status');
-                    
-                    if (filter === 'all' || status === filter) {
-                        row.style.display = ''; 
-                    } else {
-                        row.style.display = 'none'; 
-                    }
-                });
+                if (filter === 'all' || status === filter) {
+                    row.style.display = ''; 
+                } else {
+                    row.style.display = 'none'; 
+                }
             });
         }
-    });
+
+        if (filterSelect) {
+            filterTable(filterSelect.value);
+
+            filterSelect.addEventListener('change', (e) => {
+                filterTable(e.target.value);
+            });
+        }
+    }); 
 </script>
 {% endblock %}
